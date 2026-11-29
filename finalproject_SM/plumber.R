@@ -92,3 +92,10 @@ function(pr) {
         # Overwrite the default serializer to return unboxed JSON
         pr_set_serializer(serializer_unboxed_json())
 }
+
+# Create the info endpoint
+#* Return name and link to rendered GitHub page
+#* @put /info
+function() {
+  return("Sofia Mariano, https://samariano00.github.io/ST558_finalproject_SM/finalproject_SM.html")
+}
