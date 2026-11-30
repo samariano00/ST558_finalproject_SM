@@ -59,39 +59,22 @@ tree_final_wkf <- tree_wkf |>
 final_model <- tree_final_wkf |>
   fit(store_parsed)
 
-#* @apiTitle Plumber Example API
-#* @apiDescription Plumber example description.
+#* @apiTitle ST558 Fall 2026 Final Project API
 
-#* Echo back the input
-#* @param msg The message to echo
-#* @get /echo
-function(msg = "") {
-    list(msg = paste0("The message is: '", msg, "'"))
+# Model predictors
+#* Take in predictors used in model
+#* @param discount How much of a discount the consumer received on the order
+#* @param subcategory What sub-category the product that the consumer ordered is part of
+#* @param segment The consumer's market segment
+#* @get /pred
+function(discount = 0.1562, subcategory = 'Binders', segment = 'Consumer') {
+  prediction <- predict(final_model, new_data = store_parsed)
+  print(prediction)
 }
 
-#* Plot a histogram
-#* @serializer png
-#* @get /plot
-function() {
-    rand <- rnorm(100)
-    hist(rand)
-}
-
-#* Return the sum of two numbers
-#* @param a The first number to add
-#* @param b The second number to add
-#* @post /sum
-function(a, b) {
-    as.numeric(a) + as.numeric(b)
-}
-
-# Programmatically alter your API
-#* @plumber
-function(pr) {
-    pr %>%
-        # Overwrite the default serializer to return unboxed JSON
-        pr_set_serializer(serializer_unboxed_json())
-}
+# Example call 1: http://localhost:8000/pred?
+# Example call 2: http://localhost:8000/pred?
+# Example call 3: http://localhost:8000/pred?
 
 # Create the info endpoint
 #* Return name and link to rendered GitHub page
