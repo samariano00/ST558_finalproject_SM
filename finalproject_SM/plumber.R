@@ -10,9 +10,12 @@
 
 library(plumber)
 library(tidyverse)
+library(tidymodels)
+library(readxl)
+library(lubridate)
 
 # I'm going to start by reading in the data and processing it as was done in the .qmd file.  Since this process has already been completed, I'm going to exclude my reasonsings behind what was done and copy the exact same processes.
-store_data <- read_excel("../US Superstore data.xls")
+store_data <- read_excel("US Superstore data.xls")
 
 store_parsed <- store_data |>
   mutate(
@@ -26,6 +29,14 @@ store_parsed <- store_data |>
     Category = as.factor(Category),
     `Sub-Category` = as.factor(`Sub-Category`)
   )
+
+set.seed(3)
+
+store_split <- initial_split(store_parsed, prop = 0.7)
+store_training <- training(store_split)
+store_test <- testing(store_split)
+
+store_cv_folds <- vfold_cv(store_training, 5)
 
 # As the regression tree model was found to be the best fit, I'm going to include the process of creating that model, but not in the comparison to the random forest model.  No notes have been included in this process as they are detailed in the rendered github site.
 model_rec <- recipe(Profit ~ Discount + `Sub-Category` + Segment, data = store_training) |>
