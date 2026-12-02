@@ -188,17 +188,10 @@ bind_rows(
   collect_metrics(rand_final_fit) |> mutate(Model = "Random Forest")
 )
 ```
-It looks like our regression tree model does the better job of fitting the data! Its RMSE value of 202.4, is lower than our random forest model's RMSE value of 204.9.
+It looks like our random forest model does the better job of fitting the data! Its RMSE value of 113.7, is lower than our regression tree model's RMSE value of 143.6.
 
 We can now fit the regression tree model over our data.
 ```{r}
-final_model <- tree_final_wkf |>
-  fit(store_parsed)
+final_model <- rand_final_wkf |>
+  generics::fit(store_parsed)
 ```
-
-```{r}
-newdata <- data.frame(Discount = 0.2, `Sub-Category` = "Binders", Segment = "Corporate")
-  prediction <- predict(final_model, new_data = newdata)
-  print(prediction)
-```
-

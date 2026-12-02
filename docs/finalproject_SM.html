@@ -443,13 +443,13 @@ Profit          8399.98 14999.95  7.56   396.91  2.34</code></pre>
 <span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>store_cv_folds <span class="ot">&lt;-</span> <span class="fu">vfold_cv</span>(store_training, <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Because our response variable is a numeric variable, our model evaluation metric is going to be root mean square error (RMSE) to evaluate how our model does across all observations.</p>
-<p>Since both of our models will use the same recipe, I’m going to create it in advance. For our predictors, I’d like to see how Discount, Product Sub-Category and Consumer Segment impact Profit, so I will set those as my predictor variables. These are some of the easier predictor variables to work with from the set and would likely have an impact on the ability to predict profit.</p>
+<p>Since both of our models will use the same recipe, I’m going to create it in advance. For our predictors, I’d like to see how Discount, Sales, Product Category and Consumer Market Segment impact Profit, so I will set those as my predictor variables. These are some of the easier predictor variables to work with from the set and would likely have an impact on the ability to predict profit.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>model_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(Profit <span class="sc">~</span> Discount <span class="sc">+</span> <span class="st">`</span><span class="at">Sub-Category</span><span class="st">`</span> <span class="sc">+</span> Segment, <span class="at">data =</span> store_training) <span class="sc">|&gt;</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Since Segment and Sub-Category are categorical variables, I'll set them as dummy variables</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_dummy</span>(<span class="st">`</span><span class="at">Sub-Category</span><span class="st">`</span>, Segment) <span class="sc">|&gt;</span></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Our predictor, Discount, is a numeric variable, so I'm going to normalize the values.</span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_normalize</span>(Discount)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>model_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(Profit <span class="sc">~</span> Discount <span class="sc">+</span> Sales <span class="sc">+</span> Segment <span class="sc">+</span> Category, <span class="at">data =</span> store_training) <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Since Segment and Category are categorical variables, I'll set them as dummy variables</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_dummy</span>(Segment, Category) <span class="sc">|&gt;</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Discount and Sales are numeric variables, so I'm going to normalize the values.</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_normalize</span>(Discount, Sales)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="regression-tree" class="level2">
 <h2 class="anchored" data-anchor-id="regression-tree">Regression Tree</h2>
@@ -489,16 +489,16 @@ Profit          8399.98 14999.95  7.56   396.91  2.34</code></pre>
 <pre><code># A tibble: 50 × 8
    cost_complexity tree_depth .metric .estimator  mean     n std_err .config    
              &lt;dbl&gt;      &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;      
- 1    0.0001               15 rmse    standard    211.     5    14.9 pre0_mod35…
- 2    0.00001              15 rmse    standard    211.     5    14.8 pre0_mod30…
- 3    0.000001             15 rmse    standard    211.     5    14.8 pre0_mod25…
- 4    0.0000001            15 rmse    standard    211.     5    14.8 pre0_mod20…
- 5    0.0000000001         15 rmse    standard    211.     5    14.8 pre0_mod05…
- 6    0.000000001          15 rmse    standard    211.     5    14.8 pre0_mod10…
- 7    0.00000001           15 rmse    standard    211.     5    14.8 pre0_mod15…
- 8    0.0001               11 rmse    standard    211.     5    14.8 pre0_mod34…
- 9    0.00001              11 rmse    standard    211.     5    14.8 pre0_mod29…
-10    0.000001             11 rmse    standard    211.     5    14.8 pre0_mod24…
+ 1    0.0001               11 rmse    standard    168.     5    24.4 pre0_mod34…
+ 2    0.0001               15 rmse    standard    168.     5    24.4 pre0_mod35…
+ 3    0.0000000001         11 rmse    standard    168.     5    24.4 pre0_mod04…
+ 4    0.000000001          11 rmse    standard    168.     5    24.4 pre0_mod09…
+ 5    0.00000001           11 rmse    standard    168.     5    24.4 pre0_mod14…
+ 6    0.0000001            11 rmse    standard    168.     5    24.4 pre0_mod19…
+ 7    0.000001             11 rmse    standard    168.     5    24.4 pre0_mod24…
+ 8    0.00001              11 rmse    standard    168.     5    24.4 pre0_mod29…
+ 9    0.00001              15 rmse    standard    168.     5    24.4 pre0_mod30…
+10    0.00000001           15 rmse    standard    168.     5    24.4 pre0_mod15…
 # ℹ 40 more rows</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Now that we've looked at the RMSE values, I'm going to save the best model as a new object that we can use to refit our training set and fit the test set on</span></span>
@@ -545,19 +545,15 @@ Profit          8399.98 14999.95  7.56   396.91  2.34</code></pre>
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(.metric <span class="sc">==</span> <span class="st">"rmse"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 7
-    mtry .metric .estimator  mean     n std_err .config         
-   &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;           
- 1     8 rmse    standard    209.     5    14.8 pre0_mod05_post0
- 2     5 rmse    standard    209.     5    15.0 pre0_mod03_post0
- 3     7 rmse    standard    210.     5    14.7 pre0_mod04_post0
- 4    10 rmse    standard    210.     5    14.8 pre0_mod06_post0
- 5    12 rmse    standard    211.     5    14.6 pre0_mod07_post0
- 6     3 rmse    standard    212.     5    15.4 pre0_mod02_post0
- 7    14 rmse    standard    213.     5    14.4 pre0_mod08_post0
- 8    17 rmse    standard    214.     5    14.8 pre0_mod09_post0
- 9    19 rmse    standard    214.     5    14.7 pre0_mod10_post0
-10     1 rmse    standard    225.     5    16.4 pre0_mod01_post0</code></pre>
+<pre><code># A tibble: 6 × 7
+   mtry .metric .estimator  mean     n std_err .config        
+  &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;          
+1     4 rmse    standard    129.     5    13.0 pre0_mod4_post0
+2     5 rmse    standard    131.     5    13.8 pre0_mod5_post0
+3     3 rmse    standard    136.     5    13.7 pre0_mod3_post0
+4     6 rmse    standard    138.     5    18.2 pre0_mod6_post0
+5     2 rmse    standard    156.     5    15.6 pre0_mod2_post0
+6     1 rmse    standard    199.     5    16.2 pre0_mod1_post0</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Now that we've looked at the RMSE values, I'm going to save the best model as a new object that we can use to refit our training set and fit the test set on</span></span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>rand_best_param <span class="ot">&lt;-</span> <span class="fu">select_best</span>(rand_fit, <span class="at">metric =</span> <span class="st">"rmse"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -583,29 +579,17 @@ Profit          8399.98 14999.95  7.56   396.91  2.34</code></pre>
 <pre><code># A tibble: 4 × 5
   .metric .estimator .estimate .config         Model          
   &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;          
-1 rmse    standard     202.    pre0_mod0_post0 Regression Tree
-2 rsq     standard       0.269 pre0_mod0_post0 Regression Tree
-3 rmse    standard     205.    pre0_mod0_post0 Random Forest  
-4 rsq     standard       0.246 pre0_mod0_post0 Random Forest  </code></pre>
+1 rmse    standard     144.    pre0_mod0_post0 Regression Tree
+2 rsq     standard       0.639 pre0_mod0_post0 Regression Tree
+3 rmse    standard     114.    pre0_mod0_post0 Random Forest  
+4 rsq     standard       0.792 pre0_mod0_post0 Random Forest  </code></pre>
 </div>
 </div>
-<p>It looks like our regression tree model does the better job of fitting the data! Its RMSE value of 202.4 (while still quite high), is lower than our random forest model’s RMSE value of 204.9.</p>
+<p>It looks like our random forest model does the better job of fitting the data! Its RMSE value of 113.7, is lower than our regression tree model’s RMSE value of 143.6.</p>
 <p>We can now fit the regression tree model over our data.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>final_model <span class="ot">&lt;-</span> tree_final_wkf <span class="sc">|&gt;</span></span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(store_parsed)</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="co"># After the model has been fit, we can visualize the regression tree</span></span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>final_model <span class="sc">|&gt;</span></span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">extract_fit_engine</span>() <span class="sc">|&gt;</span></span>
-<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  rpart.plot<span class="sc">::</span><span class="fu">rpart.plot</span>(<span class="at">roundint =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="finalproject_SM_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>final_model <span class="ot">&lt;-</span> rand_final_wkf <span class="sc">|&gt;</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  generics<span class="sc">::</span><span class="fu">fit</span>(store_parsed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
