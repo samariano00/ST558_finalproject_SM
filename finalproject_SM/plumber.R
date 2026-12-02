@@ -38,54 +38,56 @@ store_test <- testing(store_split)
 
 store_cv_folds <- vfold_cv(store_training, 5)
 
-# As the regression tree model was found to be the best fit, I'm going to include the process of creating that model, but not in the comparison to the random forest model.  No notes have been included in this process as they are detailed in the rendered github site.
-model_rec <- recipe(Profit ~ Discount + `Sub-Category` + Segment, data = store_training) |>
-  step_dummy(`Sub-Category`, Segment) |>
-  step_normalize(Discount)
+# As the random forest model was found to be the best fit, I'm going to include the process of creating that model, but not in the comparison to the regression tree model.  No notes have been included in this process as they are detailed in the rendered github site.
+model_rec <- recipe(Profit ~ Discount + Sales + Segment + Category, data = store_training) |>
+  step_dummy(Segment, Category) |>
+  step_normalize(Discount, Sales)
 
-tree_mod <- decision_tree(tree_depth = tune(),
-                          min_n = 20,
-                          cost_complexity = tune()) |>
-  set_engine("rpart") |>
+rand_mod <- rand_forest(mtry = tune()) |>
+  set_engine("ranger", importance = "impurity") |>
   set_mode("regression")
 
-tree_wkf <- workflow() |>
+rand_wkf <- workflow() |>
   add_recipe(model_rec) |>
-  add_model(tree_mod)
+  add_model(rand_mod)
 
-tree_grid <- grid_regular(cost_complexity(),
-                          tree_depth(),
-                          levels = c(10,5))
-
-tree_fit <- tree_wkf |>
+rand_fit <- rand_wkf |>
   tune_grid(resamples = store_cv_folds,
-            grid = tree_grid,
-            metrics = metric_set(rmse))
+            grid = 10)
 
-tree_best_param <- select_best(tree_fit, metric = "rmse")
+rand_fit |>
+  collect_metrics() |>
+  filter(.metric == "rmse") |>
+  arrange(mean)
 
-tree_final_wkf <- tree_wkf |>
-  finalize_workflow(tree_best_param)
+rand_best_param <- select_best(rand_fit, metric = "rmse")
 
-final_model <- tree_final_wkf |>
-  fit(store_parsed)
+rand_final_wkf <- rand_wkf |>
+  finalize_workflow(rand_best_param)
+
+final_model <- rand_final_wkf |>
+  generics::fit(store_parsed)
 
 #* @apiTitle ST558 Fall 2026 Final Project API
 
 # Model predictors
 #* Take in predictors used in model
-#* @param discount How much of a discount the consumer received on the order
-#* @param subcategory What sub-category the product that the consumer ordered is part of
+#* @param discount How much of a discount the consumer received on the order (must be between 0 and 1)
+#* @param sales How much the consumer paid for the order
+#* @param category What category the product that the consumer ordered is part of
 #* @param segment The consumer's market segment
 #* @get /pred
-function(discount = 0.1562, subcategory = 'Binders', segment = 'Consumer') {
-  prediction <- predict(final_model, new_data = store_parsed)
+function(discount = 0.1562, sales = 229.858, category = 'Office Supplies', segment = 'Consumer') {
+  num_dis <- as.numeric(discount)
+  num_sales <- as.numeric(sales)
+  newdata <- data.frame(`Discount` = num_dis, `Sales` = num_sales, `Category` = category, `Segment` = segment)
+  prediction <- predict(final_model, new_data = newdata)
   print(prediction)
 }
 
-# Example call 1: http://localhost:8000/pred?
-# Example call 2: http://localhost:8000/pred?
-# Example call 3: http://localhost:8000/pred?
+# Example call 1: http://127.0.0.1:42414/pred?discount=0.5&sales=700&category=Furniture&segment=Corporate
+# Example call 2: http://127.0.0.1:42414/pred?discount=0&sales=3000&category=Technology&segment=Home%20Office
+# Example call 3: http://127.0.0.1:42414/pred?discount=0.75&sales=15&category=Office%20Supplies&segment=Consumer
 
 # Create the info endpoint
 #* Return name and link to rendered GitHub page
