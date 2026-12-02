@@ -6,6 +6,8 @@ RUN R -e "install.packages(c('tidyverse', 'lubridate', 'tidymodels', 'readxl'))"
 
 COPY plumber.R myAPI.R
 
+COPY US_Superstore_data.xls /finalproject_SM
+
 EXPOSE 8000
 
 ENTRYPOINT ["R", "-e", \

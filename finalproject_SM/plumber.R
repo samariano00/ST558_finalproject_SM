@@ -15,7 +15,7 @@ library(readxl)
 library(lubridate)
 
 # I'm going to start by reading in the data and processing it as was done in the .qmd file.  Since this process has already been completed, I'm going to exclude my reasonsings behind what was done and copy the exact same processes.
-store_data <- read_excel("US Superstore data.xls")
+store_data <- read_excel("US_Superstore_data.xls")
 
 store_parsed <- store_data |>
   mutate(
