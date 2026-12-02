@@ -76,13 +76,13 @@ store_cv_folds <- vfold_cv(store_training, 5)
 
 Because our response variable is a numeric variable, our model evaluation metric is going to be root mean square error (RMSE) to evaluate how our model does across all observations.
 
-Since both of our models will use the same recipe, I'm going to create it in advance.  For our predictors, I'd like to see how Discount, Product Sub-Category and Consumer Segment impact Profit, so I will set those as my predictor variables.  These are some of the easier predictor variables to work with from the set and would likely have an impact on the ability to predict profit.
+Since both of our models will use the same recipe, I'm going to create it in advance.  For our predictors, I'd like to see how Discount, Sales, Product Category and Consumer Market Segment impact Profit, so I will set those as my predictor variables.  These are some of the easier predictor variables to work with from the set and would likely have an impact on the ability to predict profit.
 ```{r}
-model_rec <- recipe(Profit ~ Discount + `Sub-Category` + Segment, data = store_training) |>
-  # Since Segment and Sub-Category are categorical variables, I'll set them as dummy variables
-  step_dummy(`Sub-Category`, Segment) |>
-  # Our predictor, Discount, is a numeric variable, so I'm going to normalize the values.
-  step_normalize(Discount)
+model_rec <- recipe(Profit ~ Discount + Sales + Segment + Category, data = store_training) |>
+  # Since Segment and Category are categorical variables, I'll set them as dummy variables
+  step_dummy(Segment, Category) |>
+  # Discount and Sales are numeric variables, so I'm going to normalize the values.
+  step_normalize(Discount, Sales)
 ```
 
 
@@ -188,17 +188,17 @@ bind_rows(
   collect_metrics(rand_final_fit) |> mutate(Model = "Random Forest")
 )
 ```
-It looks like our regression tree model does the better job of fitting the data! Its RMSE value of 202.4 (while still quite high), is lower than our random forest model's RMSE value of 204.9.
+It looks like our regression tree model does the better job of fitting the data! Its RMSE value of 202.4, is lower than our random forest model's RMSE value of 204.9.
 
 We can now fit the regression tree model over our data.
 ```{r}
 final_model <- tree_final_wkf |>
   fit(store_parsed)
+```
 
-# After the model has been fit, we can visualize the regression tree
-final_model |>
-  extract_fit_engine() |>
-  rpart.plot::rpart.plot(roundint = FALSE)
-
+```{r}
+newdata <- data.frame(Discount = 0.2, `Sub-Category` = "Binders", Segment = "Corporate")
+  prediction <- predict(final_model, new_data = newdata)
+  print(prediction)
 ```
 
