@@ -85,9 +85,9 @@ function(discount = 0.1562, sales = 229.858, category = 'Office Supplies', segme
   print(prediction)
 }
 
-# Example call 1: http://127.0.0.1:42414/pred?discount=0.5&sales=700&category=Furniture&segment=Corporate
-# Example call 2: http://127.0.0.1:42414/pred?discount=0&sales=3000&category=Technology&segment=Home%20Office
-# Example call 3: http://127.0.0.1:42414/pred?discount=0.75&sales=15&category=Office%20Supplies&segment=Consumer
+# Example call 1: http://localhost:PORT/pred?discount=0.5&sales=700&category=Furniture&segment=Corporate
+# Example call 2: http://localhost:PORT/pred?discount=0&sales=3000&category=Technology&segment=Home%20Office
+# Example call 3: http://localhost:PORT/pred?discount=0.75&sales=15&category=Office%20Supplies&segment=Consumer
 
 # Create the info endpoint
 #* Return name and link to rendered GitHub page
